@@ -11,6 +11,12 @@ Format:
 
 ---
 
+## 2026-11-19 — Token listesi soğuk başlangıçta "Yükleniyor…"da kalıyor
+- Olay: TAMAMLANDI
+- Not: Sebep: testnet indexer'ı Render free'de 15 dk boşta kalınca uyuyor, ilk istek 15-60 sn sürüyor (indexer sağlıklı; ısınınca 130 ms). 25 sn zaman aşımı uyanma sırasında isteği iptal edip hataya düşürüyordu. Web: 3 sn'den uzun beklemede "Indexer uyanıyor… (N sn)" açıklaması (apps/web/src/components/IndexerLoading.tsx; TokenList + TokenView), zaman aşımı 70 sn. Sürekli ayakta tutma (cron ping) Neon free compute kotasını tüketebileceği için yapılmadı.
+
+---
+
 ## 2026-11-13 — Indexer Render'da çöküyordu (502 no-deploy)
 - Olay: TAMAMLANDI
 - Not: Public RPC eth_getLogs'ta 100000 blok sınırı koyuyor ve Ponder'ın tanımadığı bir mesajla bildiriyor; otomatik aralık büyümesi sınırı aşınca unhandledRejection ile süreç çıkış kodu 75'le düşüyordu (yerelde birebir yeniden üretildi). `ponder.config.ts`'de `ethGetLogsBlockRange: 100_000` sabitlendi; yerelde backfill 26 sn'de bitti, /ready ve /tokens çalışıyor.

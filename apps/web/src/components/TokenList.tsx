@@ -8,6 +8,7 @@ import { INDEXER_URL_MISSING } from "@/config";
 import type { TokenSort } from "@/data/types";
 import { timeAgo } from "@/lib/format";
 import { GraduationBar } from "./GraduationBar";
+import { IndexerLoading } from "./IndexerLoading";
 import { TokenImage } from "./TokenImage";
 import { UsdFirst } from "./Usd";
 
@@ -52,7 +53,7 @@ export function TokenList() {
           </button>
         </div>
       )}
-      {isLoading && <p className="text-sm text-muted">Yükleniyor…</p>}
+      {isLoading && <IndexerLoading />}
       {data && data.length === 0 && <p className="text-sm text-muted">Henüz token yok. İlkini sen oluştur.</p>}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">

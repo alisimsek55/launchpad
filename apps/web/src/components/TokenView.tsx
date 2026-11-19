@@ -10,6 +10,7 @@ import { useMetadata, useToken, useHolders } from "@/data/hooks";
 import { fmtEth, fmtPrice, shortAddr } from "@/lib/format";
 import { Avatar } from "./Avatar";
 import { GraduationBar } from "./GraduationBar";
+import { IndexerLoading } from "./IndexerLoading";
 import { useGraduationPending } from "./PendingGraduation";
 import { PriceChart } from "./PriceChart";
 import { TokenImage } from "./TokenImage";
@@ -29,7 +30,7 @@ function TokenViewInner({ token }: { token: Address }) {
   const { data: holders } = useHolders(token);
   // Token yüklenene kadar zincir okuması kapalı (graduated: true okuma yapmaz)
   const pending = useGraduationPending(token, t ?? { graduated: true });
-  if (isLoading) return <p className="text-muted">Yükleniyor…</p>;
+  if (isLoading) return <IndexerLoading className="text-muted" />;
   // Indexer 404 değil `null` döner (bulunamadı); hata ise ulaşılamadı demektir, ikisi ayrı gösterilir.
   // Önceden yüklenmiş veri varken arka plan yenilemesi hata verirse sayfa olduğu gibi kalır.
   if (!t && isError)
