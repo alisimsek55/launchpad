@@ -25,7 +25,7 @@
 - **Tek işlemde graduation:** Curve'ü tamamlayan alım, full-range Uniswap v3 pozisyonunu da oluşturur ve LP NFT'sini `LPLocker`'a kilitler. Creator likiditeyi çekemez (rug pull yok). Saldırgan pool fiyatını sınırlı tek adımda düzeltilemeyecek kadar uzaklaştırdıysa graduation *bekleyen* duruma geçer: curve kapanır, varlıklar `Graduator`'da bekler ve LP açılana kadar herkes `continueGraduation(token)` çağırabilir (token sayfasında "Graduation'ı tamamla" düğmesi).
 - **Adil başlangıç:** ilk 60 saniyede sniper fee'si %20'den %1'e düşer; creator'ın lansman alımı arzın %5'iyle sınırlıdır.
 - **Fee:** işlem başına %1, protokol ve creator arasında yarı yarıya. Graduation sonrası Uniswap LP fee'leri de aynı şekilde bölünür. Creator kazancını başka bir adrese çekebilir (`claimCreatorFees(recipient)`).
-- **DCA:** kullanıcılar periyodik alım planlar; bir keeper (GitHub Actions cron) bunları curve'de veya Uniswap'te çalıştırır. Uniswap'te pool fiyatı 5 dakikalık TWAP'ın ~%5'ten fazla üstündeyse alım yapılmaz; pool'un fiyat geçmişi yetersizse tek koruma planın `maxPrice`'ıdır (`maxPrice` yoksa alım yok). Plan iptalinde iade başka adrese gönderilebilir (`cancelPlan(id, recipient)`).
+- **DCA:** kullanıcılar periyodik alım planlar; bir keeper (GitHub Actions cron) bunları curve'de veya Uniswap'te çalıştırır. 30 dakikada bir çalışmaya ayarlı, ama GitHub zamanlanmış koşuları sık sık geciktirir ya da atlar; bir alım saatlerce gecikebilir. Uniswap'te pool fiyatı 5 dakikalık TWAP'ın ~%5'ten fazla üstündeyse alım yapılmaz; pool'un fiyat geçmişi yetersizse tek koruma planın `maxPrice`'ıdır (`maxPrice` yoksa alım yok). Plan iptalinde iade başka adrese gönderilebilir (`cancelPlan(id, recipient)`).
 - **Entegrasyonlar:** USD fiyatları (Coinbase, yedek CoinGecko) ve agregatörler için bir [DEX Screener Adapter](#dexscreener-entegrasyonu) API'si.
 
 ## Mimari
@@ -43,7 +43,7 @@
 
 | Paket | Teknoloji | İçerik |
 |---|---|---|
-| `packages/contracts` | Solidity 0.8, Foundry, OpenZeppelin | 7 sözleşme; mainnet fork'ta koşan 40 test (unit, fuzz, invariant); deploy script'leri |
+| `packages/contracts` | Solidity 0.8, Foundry, OpenZeppelin | 7 sözleşme; mainnet fork'ta koşan 74 test (unit, fuzz, invariant); deploy script'leri |
 | `packages/shared` | TypeScript | Zincir tanımları, deploy adresleri, Solidity ile birebir aynı curve matematiği, üretilmiş ABI'ler |
 | `apps/indexer` | Ponder, Hono, Postgres | Tokenlar, işlemler, OHLC mumları, holder'lar, analytics; REST + GraphQL + DEX Screener API |
 | `apps/web` | Next.js 16, React 19, wagmi/viem, Tailwind, Lightweight Charts | Alım-satım arayüzü, token oluşturma, profil, analytics, docs |

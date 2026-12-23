@@ -25,7 +25,7 @@ A bonding-curve token launchpad on **Robinhood Chain** (an Arbitrum Orbit L2), i
 - **One-transaction graduation:** the buy that completes the curve also creates the full-range Uniswap v3 position and locks the LP NFT in `LPLocker`, so the creator cannot pull the liquidity (no rug pull). If an attacker has moved the pool price too far to fix in one bounded step, graduation goes *pending*: the curve closes, the assets wait in `Graduator`, and anyone can call `continueGraduation(token)` (a button on the token page) until the LP opens.
 - **Fair launch:** a sniper fee decays from 20% to 1% over the first 60 seconds, and the creator's launch buy is capped at 5% of supply.
 - **Fees:** 1% per trade, split 50/50 between protocol and creator; after graduation the Uniswap LP fees are split the same way. Creators can claim to another address (`claimCreatorFees(recipient)`).
-- **DCA:** users schedule recurring buys; a keeper (GitHub Actions cron) executes them on the curve or on Uniswap. On Uniswap a buy is refused if the pool price is more than ~5% above its 5-minute TWAP; if the pool has too little price history, the plan's `maxPrice` is the only guard (no `maxPrice`, no buy). Plans can be cancelled with the refund sent to another address (`cancelPlan(id, recipient)`).
+- **DCA:** users schedule recurring buys; a keeper (GitHub Actions cron) executes them on the curve or on Uniswap. It is scheduled every 30 minutes, but GitHub often delays or skips scheduled runs, so a buy can be hours late. On Uniswap a buy is refused if the pool price is more than ~5% above its 5-minute TWAP; if the pool has too little price history, the plan's `maxPrice` is the only guard (no `maxPrice`, no buy). Plans can be cancelled with the refund sent to another address (`cancelPlan(id, recipient)`).
 - **Integrations:** USD prices (Coinbase, CoinGecko fallback) and a [DEX Screener Adapter](#dex-screener-adapter) API for aggregators.
 
 ## Architecture
@@ -35,7 +35,7 @@ A bonding-curve token launchpad on **Robinhood Chain** (an Arbitrum Orbit L2), i
  Browser ──tx──▶ │ TokenFactory · BondingCurve · Graduator · LPLocker       │
  (MetaMask)      │ FeeVault · DCAVault · LaunchToken · Uniswap v3 (own)     │
     │            └───────────────┬──────────────────────────────────────────┘
-    │                     events │                       ▲ execute (every 30 min)
+    │                     events │                       ▲ execute (scheduled)
     ▼                            ▼                       │
  Next.js (Vercel) ◀──REST── Ponder indexer (Render) ── Neon Postgres
                                                      GitHub Actions keeper
@@ -43,7 +43,7 @@ A bonding-curve token launchpad on **Robinhood Chain** (an Arbitrum Orbit L2), i
 
 | Package | Stack | What's inside |
 |---|---|---|
-| `packages/contracts` | Solidity 0.8, Foundry, OpenZeppelin | 7 contracts; 40 tests (unit, fuzz, invariant) running on a mainnet fork; deploy scripts |
+| `packages/contracts` | Solidity 0.8, Foundry, OpenZeppelin | 7 contracts; 74 tests (unit, fuzz, invariant) running on a mainnet fork; deploy scripts |
 | `packages/shared` | TypeScript | Chain definitions, deployment addresses, curve math that matches Solidity bit-for-bit, generated ABIs |
 | `apps/indexer` | Ponder, Hono, Postgres | Tokens, trades, OHLC candles, holders, analytics; REST + GraphQL + DEX Screener API |
 | `apps/web` | Next.js 16, React 19, wagmi/viem, Tailwind, Lightweight Charts | Trading UI, token creation, profile, analytics, docs |
